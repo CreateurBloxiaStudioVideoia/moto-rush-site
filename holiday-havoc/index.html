@@ -80,7 +80,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 'use strict';
 /* ===================== Réglages ===================== */
 const W=720,H=1280,FLOOR=1215,G=1900;
-const SAVE_KEY='holidayhavoc_v1';
+const SAVE_KEY='holidayhavoc_v2';
 const save={stars:{},sound:true,best:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem(SAVE_KEY))||{})}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
@@ -114,41 +114,57 @@ const ORN=['#e8344a','#ffc53d','#3d8bff','#2fcf6b','#c45cff','#ff8a3d'];
 /* ===================== Niveaux ===================== */
 /* t: nombre de coups, g: % à casser, rows: étagères du haut vers le bas (6 places, '.' = vide) */
 const LEVELS=[
- // Monde 1 : l'atelier
- {t:1,g:95,rows:['.ogo..']},
- {t:3,g:95,rows:['oo..oo','..gg..']},
- {t:2,g:60, rows:['o.o.o.','..g...']},
- {t:3,g:75, rows:['.s..s.','oo..oo']},
- {t:1,g:70, rows:['..c...','oooooo']},
- {t:3,g:65, rows:['l.o.ol','.g..g.','oo..oo']},
- {t:3,g:75, rows:['..t...','o.g.o.','.oo.oo']},
- {t:3,g:55, rows:['h....h','..gg..','o.oo.o']},
- {t:2,g:45, rows:['o.n.o.','oo.oo.','..g...']},
- {t:3,g:85, rows:['ooc.oo','.sgs..','hoooh.']},
- // Monde 2 : le salon
- {t:3,g:75, rows:['.r..r.','oggo..','oo..oo']},
- {t:2,g:75, rows:['m.oo.m','.gm.g.','oooooo']},
- {t:3,g:50, rows:['l.l.l.','.t..t.','g.oo.g']},
- {t:3,g:75, rows:['o.no.o','.hg.h.','oo..oo']},
- {t:2,g:45, rows:['..c...','.o.o.o','gm..mg','oo..oo']},
- {t:3,g:80, rows:['s..s..','.ooo.o','g.m.g.','oohooo']},
- {t:2,g:75, rows:['r....r','..ll..','omggmo','.oooo.']},
- {t:3,g:75, rows:['tnoont','..gg..','oo..oo']},
- {t:3,g:70, rows:['mo..om','.sgs..','o.mm.o','hoooo.']},
- {t:3,g:90, rows:['occooc','.g..g.','shthsh','oooooo']},
- // Monde 3 : le village
- {t:3,g:55, rows:['h.hh.h','.o..o.','g.oo.g']},
- {t:3,g:75, rows:['.mllm.','o.gg.o','.mhhm.','oo..oo']},
- {t:3,g:75, rows:['t.t.t.','.n.n.n','g.o.g.','oooooo']},
- {t:3,g:70, rows:['m.c..m','oo.ooo','.gmmg.','hoo.oh']},
- {t:3,g:70, rows:['r.oo.r','.shhs.','g.mm.g','oooooo']},
- {t:2,g:75, rows:['lollol','.mggm.','o.tt.o','.oooo.']},
- {t:3,g:70, rows:['noonoo','g.hh.g','.smms.','oooooo']},
- {t:2,g:70, rows:['m.cc.m','.oooo.','gmhhmg','oooooo']},
- {t:3,g:85, rows:['tlrrlt','.gccg.','hsmmsh','oooooo']},
- {t:3,g:85, rows:['cnoonc','glttlg','hsmmsh','oooooo']},
+ // 45 niveaux : générés puis vérifiés par un solveur automatique (t = coups, g = % pour 1 étoile, p = % pour 3 étoiles)
+ // Monde 1
+ {t:1,g:95,p:100,rows:[".ogo.."]},
+ {t:2,g:95,p:100,rows:["oo..oo", "..gg.."]},
+ {t:1,g:70,p:100,rows:["..c...", "oooooo"]},
+ {t:1,g:85,p:100,rows:["sg.gc.", "ossgso"]},
+ {t:1,g:85,p:100,rows:["...os.", ".g.cho"]},
+ {t:1,g:75,p:86,rows:["oc.soo", "o..g.."]},
+ {t:2,g:75,p:86,rows:["go.h.h", "...o.c", ".....o"]},
+ {t:1,g:75,p:86,rows:["..h...", "....o.", "ggc.oo"]},
+ {t:1,g:80,p:92,rows:["oogl.o", ".hlg.c", "ogg.g."]},
+ {t:2,g:75,p:89,rows:["...oo.", "gg..h.", "coso.."]},
+ {t:1,g:70,p:79,rows:["ggogo.", "scs.og", "o.g.oo"]},
+ {t:2,g:70,p:83,rows:[".oog..", "oghgl.", "oog.g."]},
+ {t:3,g:80,p:90,rows:["o..ogh", "..o.g.", "g.ooo."]},
+ {t:2,g:90,p:100,rows:[".lg.gg", "ooo.gc", "o.g.g."]},
+ {t:2,g:70,p:78,rows:["o...oo", "c..h.o", "gsg..."]},
+ // Monde 2
+ {t:2,g:90,p:100,rows:["ngr.sg", "o.tcog", ".....m"]},
+ {t:2,g:80,p:91,rows:["..nrno", "ch...o", "hot.g."]},
+ {t:2,g:75,p:86,rows:["sh.ooo", "hsnlts", ".ooo.."]},
+ {t:2,g:75,p:85,rows:[".gh.on", "..hgtt", ".hgroo"]},
+ {t:3,g:90,p:100,rows:["hgo.oo", "o.gt.o", "..lggo"]},
+ {t:3,g:90,p:100,rows:["gc..m.", "o...oh", "onrh.n"]},
+ {t:2,g:90,p:100,rows:["..o.m.", "..g...", "ohh.o."]},
+ {t:2,g:75,p:87,rows:[".o.omm", "lsst.o", "ggh..n", "..hhth"]},
+ {t:2,g:75,p:87,rows:["...ooo", "ho.ttm", "..hosn", ".go.go"]},
+ {t:2,g:80,p:89,rows:["osohl.", ".shoot", "sg.crg", ".t.nmn"]},
+ {t:2,g:65,p:73,rows:["tstoo.", "..og.l", ".ngo.o", "mtr..l"]},
+ {t:2,g:65,p:75,rows:[".rnooo", "h.mlr.", "mo..hm", "gslrhr"]},
+ {t:2,g:65,p:74,rows:["oh...c", "g.goho", "hhghgr", "g.nroo"]},
+ {t:2,g:80,p:89,rows:["os...g", "csngoo", "ho.tss", "hongml"]},
+ {t:2,g:70,p:81,rows:["ngsooc", "ttrhgt", "ooh..o", "onoho."]},
+ // Monde 3
+ {t:2,g:80,p:93,rows:[".hl.th", ".nsgth", ".cnmg.", "nl.o.."]},
+ {t:2,g:70,p:78,rows:[".hmhlo", "ng.nco", "sllm.r", "tho.ho"]},
+ {t:2,g:70,p:80,rows:[".h.gol", ".lostm", "ho.m.m", "scohmo"]},
+ {t:2,g:65,p:76,rows:["thhohn", "orocmg", "m...o.", "mrhnnh"]},
+ {t:3,g:70,p:79,rows:["hrrsms", "n....m", "..tsn.", "csor.o"]},
+ {t:2,g:75,p:87,rows:["s..gcn", "o...or", "nosrmc", "..tlt."]},
+ {t:3,g:70,p:80,rows:["..htnc", "hsm.tg", "h.mto.", "og.t.c"]},
+ {t:2,g:60,p:72,rows:["ogn...", ".o.gto", "gn.osr", "olshhs"]},
+ {t:3,g:70,p:83,rows:["ohnot.", "hm.h.o", "o.ohhg", "ogg.ll"]},
+ {t:3,g:75,p:88,rows:["omtggg", "omommg", "ocmr..", ".hrglo"]},
+ {t:2,g:85,p:95,rows:["s.ogmo", "oomgo.", "ggoths", "hnsl.g"]},
+ {t:2,g:65,p:74,rows:["sgho.l", "hlr.or", "t.ogoo", "st.gmo"]},
+ {t:2,g:60,p:72,rows:["nmsgms", "mchtrm", "..sohg", "ooohho"]},
+ {t:3,g:75,p:86,rows:["m.smmm", "hortso", "...roo", "shsmh."]},
+ {t:2,g:80,p:89,rows:["hsllth", ".t.ctl", ".tmhoo", "orrg.g"]},
 ];
-const WORLDS=[{n:'w1',a:0},{n:'w2',a:10},{n:'w3',a:20}];
+const WORLDS=[{n:'w1',a:0,req:0},{n:'w2',a:15,req:30},{n:'w3',a:30,req:65}];const PER=15;
 
 /* ===================== Son (synthétisé) ===================== */
 let AC=null,master=null;
@@ -272,7 +288,7 @@ function update(dt){
   else if(taps<=0){if(!moving){settleT+=dt;if(settleT>1.1)finish()}else settleT=0}
 }
 function finish(){if(state!=='play')return;state='done';const L=LEVELS[level],pct=Math.round(broken/total*100);
-  const st=pct>=100?3:pct>=Math.round((L.g+100)/2)?2:pct>=L.g?1:0;
+  const P=L.p||100,st=pct>=P?3:pct>=Math.round((L.g+P)/2)?2:pct>=L.g?1:0;
   setTimeout(()=>showResult(pct,st),450)}
 
 /* ===================== Dessin ===================== */
@@ -294,7 +310,7 @@ function render(){
   for(const x of texts){cx.globalAlpha=Math.min(1,x.l*2);cx.font=`900 ${x.sz}px system-ui,sans-serif`;cx.textAlign='center';cx.lineWidth=6;cx.strokeStyle='#000';cx.strokeText(x.s,x.x,x.y);cx.fillStyle=x.c;cx.fillText(x.s,x.x,x.y)}cx.globalAlpha=1;
 }
 function drawRoom(){
-  const wi=level<10?0:level<20?1:2;
+  const wi=level<15?0:level<30?1:2;
   // mur
   const wall=['#3a2347','#23314f','#1b2c44'][wi];cx.fillStyle=wall;cx.fillRect(-2000,-1200,W+4000,FLOOR+1200);
   // fenêtre avec neige
@@ -344,7 +360,7 @@ function drawBody(b){
 function screen(id){['title','levels','result'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
 function showHud(){$('hud').classList.remove('hidden');$('backBtn').classList.remove('hidden');screen(null)}
 function hideHud(){$('hud').classList.add('hidden');$('backBtn').classList.add('hidden')}
-function updHud(){const L=LEVELS[level];const w=Math.floor(level/10)+1,n=level%10+1;$('hudLvl').textContent=`${w}-${n}`;$('barFill').style.width=(total?broken/total*100:0)+'%';
+function updHud(){const L=LEVELS[level];const w=Math.floor(level/15)+1,n=level%15+1;$('hudLvl').textContent=`${w}-${n}`;$('barFill').style.width=(total?broken/total*100:0)+'%';
   const tp=$('taps');const want=L.t;if(tp.children.length!==want)tp.innerHTML='<span>🔨</span>'.repeat(want);[...tp.children].forEach((s,i)=>s.classList.toggle('used',i>=taps))}
 let msgT=0;function msg(s,d=2){const m=$('msg');m.textContent=s;m.style.opacity=s?1:0;clearTimeout(msgT);if(s)msgT=setTimeout(()=>m.style.opacity=0,d*1000)}
 function showResult(pct,st){
@@ -356,11 +372,13 @@ function showResult(pct,st){
   hideHud();screen('result');state='result';
 }
 function buildLevels(){const box=$('worlds');box.innerHTML='';
-  WORLDS.forEach((w,wi)=>{const d=document.createElement('div');d.className='world';d.innerHTML=`<h3>${wi+1}. ${t(w.n)}</h3><div class="grid"></div>`;const g=d.querySelector('.grid');
-    for(let i=0;i<10;i++){const li=w.a+i,un=unlocked(li),s=save.stars[li]||0;const b=document.createElement('button');b.className='lv'+(un?'':' lock');b.innerHTML=`${un?li+1:'🔒'}<small>${'★'.repeat(s)}${'☆'.repeat(un?3-s:0)}</small>`;
+  WORLDS.forEach((w,wi)=>{const d=document.createElement('div');d.className='world';const op=worldOpen(wi);d.innerHTML=`<h3>${wi+1}. ${t(w.n)} ${op?'':`<span style="color:#c9d4ff;font-size:13px">🔒 ${totalStars()}/${w.req} ⭐</span>`}</h3><div class="grid"></div>`;const g=d.querySelector('.grid');
+    for(let i=0;i<PER&&w.a+i<LEVELS.length;i++){const li=w.a+i,un=unlocked(li),s=save.stars[li]||0;const b=document.createElement('button');b.className='lv'+(un?'':' lock');b.innerHTML=`${un?li+1:'🔒'}<small>${'★'.repeat(s)}${'☆'.repeat(un?3-s:0)}</small>`;
       if(un)b.onclick=()=>{initAudio();play('click');loadLevel(li)};g.appendChild(b)}
     box.appendChild(d)})}
-const unlocked=i=>i===0||(save.stars[i-1]||0)>0;
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+const worldOpen=w=>totalStars()>=WORLDS[w].req;
+const unlocked=i=>{const w=Math.floor(i/PER);if(!worldOpen(w))return false;return i===0||i===WORLDS[w].a?true:(save.stars[i-1]||0)>0};
 function toLevels(){state='levels';hideHud();bodies=[];shelves=[];buildLevels();screen('levels')}
 
 $('playBtn').onclick=()=>{initAudio();play('click');const next=LEVELS.findIndex((_,i)=>!save.stars[i]);if(next===0&&!Object.keys(save.stars).length)loadLevel(0);else toLevels()};
@@ -383,6 +401,9 @@ cv.addEventListener('pointerdown',e=>{initAudio();if(state!=='play')return;
 /* accès pour les tests */
 window.__hh={levels:LEVELS,load:i=>loadLevel(i),get state(){return state},get bodies(){return bodies},get broken(){return broken},get total(){return total},get taps(){return taps},
   tapBody(id){const b=bodies.find(q=>q.id===id);if(!b||taps<=0)return false;taps--;settleT=0;combo=0;breakBody(b);return true},
+  solve(lvl,T){const H=this;function run(seq){H.load(lvl);const init=H.bodies.slice();for(const k of seq){const b=init[k];if(!b||b.dead)return -1;H.tapBody(b.id);H.sim(4)}H.sim(12);return H.broken/H.total}
+    H.load(lvl);const n=H.bodies.length;let pre=[],best=0,per=[];for(let s=0;s<T;s++){let bv=-1,bi=-1;for(let i=0;i<n;i++){if(pre.includes(i))continue;if(H.bodies[i]&&H.bodies[i].T.solid)continue;const v=run(pre.concat([i]));if(s===0)per.push(v);if(v>bv){bv=v;bi=i}}pre.push(bi);best=bv;if(best>=1)break}
+    return{best:Math.round(best*100),avg1:Math.round(per.reduce((a,b)=>a+b,0)/Math.max(1,per.length)*100),seq:pre}},
   sim(sec){const dt=1/60;for(let i=0;i<sec*60&&state==='play';i++)update(dt);return state}};
 requestAnimationFrame(frame);
 })();
